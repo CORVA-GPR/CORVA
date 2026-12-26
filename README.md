@@ -1,25 +1,71 @@
-# CORVA: Contract-Orchestrated Visual Agents for Machine Learning Engineering
+<p align="center">
+  <img src="docs/assets/tencent-gpr.svg" width="390" alt="Tencent | GPR">
+</p>
 
-Xin Xu<sup>†</sup>, Ke Cheng<sup>†</sup>, Yangru Huang<sup>†</sup>, Hao Wang<sup>†</sup>, Xun Liu, Qian Li, Haibin Lv, Changping Wang, Yi Li, Yuan Wang, Yue Liu, Jun Zhang<sup>*</sup>, Jie Jiang
+<h1 align="center">CORVA: Contract-Orchestrated Visual&nbsp;Agents<br>for Machine Learning Engineering</h1>
 
-<sup>†</sup> Equal contribution · <sup>*</sup> Corresponding author<br>
-[pkushinnxu@tencent.com](mailto:pkushinnxu@tencent.com) · [neoxzhang@tencent.com](mailto:neoxzhang@tencent.com)
+<p align="center">
+  Xin&nbsp;Xu<sup>†</sup>, Ke&nbsp;Cheng<sup>†</sup>, Yangru&nbsp;Huang<sup>†</sup>, Hao&nbsp;Wang<sup>†</sup><br>
+  Xun&nbsp;Liu, Qian&nbsp;Li, Haibin&nbsp;Lv, Changping&nbsp;Wang, Yi&nbsp;Li, Yuan&nbsp;Wang, Yue&nbsp;Liu, Jun&nbsp;Zhang<sup>*</sup>, Jie&nbsp;Jiang
+</p>
 
-[Quick start](#quick-start) · [Visual tasks](#visual-tasks) · [Run CORVA](#run-corva) · [Controller](docs/runtime.md) · [Citation](#citation)
+<p align="center">
+  <sup>†</sup> Equal contribution &nbsp;·&nbsp; <sup>*</sup> Corresponding author<br>
+  <strong>Contact</strong> &nbsp; <a href="mailto:pkushinnxu@tencent.com">pkushinnxu@tencent.com</a> &emsp; <a href="mailto:neoxzhang@tencent.com">neoxzhang@tencent.com</a>
+</p>
 
-A detector predicts boxes on a resized image. The evaluator expects coordinates in the original frame. Both sets of coordinates can fit inside the original image, so a bounds check alone can miss the problem.
+<p align="center">
+  <a href="#quick-start"><img src="docs/assets/quickstart.svg" alt="Quick start"></a>
+  <a href="#visual-tasks"><img src="docs/assets/tasks.svg" alt="Visual tasks"></a>
+  <a href="docs/runtime.md"><img src="docs/assets/controller.svg" alt="Controller"></a>
+  <a href="#run-corva"><img src="docs/assets/run.svg" alt="Run CORVA"></a>
+  <a href="LICENSE"><img src="docs/assets/license.svg" alt="MIT License"></a>
+</p>
 
-**CORVA lets a visual ML agent decide whether to repair an export or improve the model.** It records the evidence for each decision, checks that the next step fits the budget and reserves resources to verify the output.
+---
 
-![CORVA follows a bounding box from the workspace through a repair, a delivery check and a separate decision about reusing the procedure.](docs/architecture.png)
+## 🔥 What's New
 
-Three roles guide a shared ReAct worker.
+**December 2026** — We released CORVA with a shared ReAct worker and task adapters for [CIFAR-100, COCO, ADE20K and VQAv2](#visual-tasks). The [CPU example](#quick-start) runs without a dataset or API key.
 
-- **Evidence** traces each diagnosis to workspace files, validation feedback or a registered calculation.
-- **Action** proposes executable steps. Each step declares its prerequisites, tools and expected output.
-- **Budget** ranks eligible steps using compatible execution histories and the remaining tool and token allowances. Selection requires no model call.
+<a name="citation"></a>
 
-The controller can accept a valid artifact while keeping its procedure out of the reuse library. A reusable procedure must also complete successfully and satisfy its output contract.
+## 📌 Citation
+
+<details>
+<summary>Show BibTeX for CORVA</summary>
+
+```bibtex
+@misc{xu2026corva,
+  title = {{CORVA}: Contract-Orchestrated Visual Agents for Machine Learning Engineering},
+  author = {Xu, Xin and Cheng, Ke and Huang, Yangru and Wang, Hao and
+            Liu, Xun and Li, Qian and Lv, Haibin and Wang, Changping and
+            Li, Yi and Wang, Yuan and Liu, Yue and Zhang, Jun and Jiang, Jie},
+  year = {2026},
+  url = {https://github.com/CORVA-GPR/CORVA}
+}
+```
+
+</details>
+
+## How CORVA works
+
+**Should a vision agent retrain a detector or fix its export?** A detector can predict accurate boxes on a resized image, yet the evaluator expects coordinates in the original frame. Both sets of boxes can fit inside the image, so a bounds check alone can miss the difference.
+
+CORVA checks the resize trace, compares repairs and sets aside resources to verify the export.
+
+[![CORVA follows a bounding box from the workspace through a repair, a delivery check and a separate decision about reusing the procedure.](docs/architecture.png)](docs/architecture.png)
+
+Three roles guide a shared ReAct worker. Select a component to see its implementation.
+
+| Component | What it does in one round |
+| :--- | :--- |
+| [![Evidence](docs/assets/evidence.svg)](corva/agents.py#L62) | Traces each diagnosis to workspace files, validation feedback or a registered calculation. |
+| [![Action](docs/assets/action.svg)](corva/agents.py#L219) | Proposes executable steps and specifies the prerequisites, tools and expected output for each one. |
+| [![Budget](docs/assets/budget.svg)](corva/budget.py#L192) | Ranks eligible steps using compatible execution histories and the remaining tool and token allowances. Selection requires no model call. |
+| [![ReAct](docs/assets/react.svg)](corva/executor.py#L330) | Runs the selected step with the permitted tools and returns the resulting files and observations. |
+
+The [controller](docs/runtime.md#package-acceptance-and-reuse) can accept a valid artifact while keeping its procedure out of the reuse library. A reusable procedure must also complete successfully and satisfy its output contract.
 
 ## Quick start
 
@@ -84,15 +130,6 @@ You can [check an export](docs/tasks.md#separate-public-checks-and-label-reading
 
 For paired runs, see the [suite guide](docs/REPRODUCIBILITY.md) and [policy definitions](docs/variants.md). The [resource guide](docs/resources.md) covers execution limits. The [recovery guide](docs/recovery.md) explains how to continue an interrupted run without repeating completed work.
 
-## Citation
-
-```bibtex
-@misc{xu2026corva,
-  title = {{CORVA}: Contract-Orchestrated Visual Agents for Machine Learning Engineering},
-  author = {Xu, Xin and Cheng, Ke and Huang, Yangru and Wang, Hao and Liu, Xun and Li, Qian and Lv, Haibin and Wang, Changping and Li, Yi and Wang, Yuan and Liu, Yue and Zhang, Jun and Jiang, Jie},
-  year = {2026},
-  url = {https://github.com/CORVA-GPR/CORVA}
-}
-```
+## License
 
 The code is available under the [MIT license](LICENSE). Datasets, model weights and third-party assets retain their respective licenses.
