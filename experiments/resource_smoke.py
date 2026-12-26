@@ -36,6 +36,19 @@ def clean_environment():
 def pid_checks(pids):
     rows = []
     for pid in sorted(set(pids)):
+        if sys.platform == "darwin":
+            # Use the same per-process API as the macOS supervisor.
+            import psutil
+            try:
+                status = psutil.Process(pid).status()
+            except psutil.ZombieProcess:
+                status = psutil.STATUS_ZOMBIE
+            except psutil.NoSuchProcess:
+                status = None
+            rows.append({"pid": pid, "status": status,
+                         "terminated_or_zombie": status in (None, psutil.STATUS_ZOMBIE),
+                         "checked_epoch": time.time()})
+            continue
         check = subprocess.run(["ps", "-p", str(pid), "-o", "stat="],
                                capture_output=True, text=True, timeout=5, check=False)
         state = check.stdout.strip()
@@ -240,7 +253,7 @@ def run(output):
                "run_origin": "resource_smoke", "scientific_benchmark": False,
                "generated_code_sandbox_test": False, "actual_docker_execution": False,
                "actual_gpu_workload": False, "hard_memory_available": hard_memory_available(),
-               "memory_boundary": "explicit sampled RSS watchdog on Darwin; not hard allocation-time memory",
+               "memory_boundary": "rlimit_as+rss_watchdog" if hard_memory_available() else "sampled_rss_watchdog",
                "observations": observations, "all_checks_passed": all(r["passed"] for r in observations),
                "file_sha256": files}
     atomic_json(root / "summary.json", summary)
@@ -251,7 +264,8 @@ def run(output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path,
-                        default=REPOSITORY.parent / "real_validation_20261117" / "resource_smoke")
+                        default=REPOSITORY / "runs" / "resource_smoke",
+                        help="Empty output directory (default: runs/resource_smoke)")
     args = parser.parse_args()
     result = run(args.output)
     print(json.dumps({"summary": str(args.output.resolve() / "summary.json"),
