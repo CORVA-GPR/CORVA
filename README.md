@@ -129,18 +129,6 @@ You can [check an export](docs/tasks.md#separate-public-checks-and-label-reading
 
 For paired runs, see the [suite guide](docs/REPRODUCIBILITY.md) and [policy definitions](docs/variants.md). The [resource guide](docs/resources.md) covers execution limits. The [recovery guide](docs/recovery.md) explains how to continue an interrupted run without repeating completed work.
 
-## Authors and contact
-
-<p align="center">
-  Xin&nbsp;Xu<sup>†</sup>, Ke&nbsp;Cheng<sup>†</sup>, Yangru&nbsp;Huang<sup>†</sup>, Hao&nbsp;Wang<sup>†</sup><br>
-  Xun&nbsp;Liu, Qian&nbsp;Li, Haibin&nbsp;Lv, Changping&nbsp;Wang, Yi&nbsp;Li, Yuan&nbsp;Wang, Yue&nbsp;Liu, Jun&nbsp;Zhang<sup>*</sup>, Jie&nbsp;Jiang
-</p>
-
-<p align="center">
-  <sup>†</sup> Equal contribution &nbsp;·&nbsp; <sup>*</sup> Corresponding author<br>
-  <strong>Contact</strong> &nbsp; <a href="mailto:pkushinnxu@tencent.com">pkushinnxu@tencent.com</a> &emsp; <a href="mailto:neoxzhang@tencent.com">neoxzhang@tencent.com</a>
-</p>
-
 ## License
 
 The code is available under the [MIT license](LICENSE). Datasets, model weights and third-party assets retain their respective licenses.
