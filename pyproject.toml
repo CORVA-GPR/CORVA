@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "corva"
+version = "0.2.0"
+description = "Contract-based orchestration and evaluation for visual machine learning agents"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "Pillow>=10", "psutil>=5.9", "tiktoken>=0.8"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pycocotools>=2.0.7"]
+coco = ["pycocotools>=2.0.7"]
+
+[project.scripts]
+corva = "corva.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["corva*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
