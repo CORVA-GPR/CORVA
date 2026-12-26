@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="109" height="26" viewBox="0 0 109 26" role="img" aria-label="Action">
+  <title>Action</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #0C3634 }
+      text { fill: #9CEBDB }
+      .icon { color: #9CEBDB }
+    }
+  </style>
+  <rect class="paper" width="109" height="26" rx="6" fill="#E1F6F1"/>
+  <g class="icon" transform="translate(8 5.5) scale(.625)" color="#075E55" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 20v-8q0-4 4-4h10m-4-4 4 4-4 4m-10 1q0 4 4 4h10m-4-4 4 4-4 4"/>
+  </g>
+  <text x="30" y="17.4" fill="#075E55" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600">Action</text>
+</svg>

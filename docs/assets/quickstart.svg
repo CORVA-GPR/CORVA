@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="118" height="30" viewBox="0 0 118 30" role="img" aria-label="Quick start">
+  <title>Quick start</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #142D52 }
+      text { fill: #B7D6FF }
+    }
+  </style>
+  <rect class="paper" width="118" height="30" rx="5" fill="#E9F2FF"/>
+  <path fill="#145AC6" d="M5 0h29v30H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Z"/>
+  <g class="icon" transform="translate(8 6) scale(.75)" color="#fff" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m4 6 6 6-6 6M12 18h8"/>
+  </g>
+  <text x="76" y="19.5" fill="#103F86" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600">Quick start</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126" height="30" viewBox="0 0 126 30" role="img" aria-label="MIT License">
+  <title>MIT License</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #293447 }
+      text { fill: #D3DFF2 }
+    }
+  </style>
+  <rect class="paper" width="126" height="30" rx="5" fill="#EBF0F6"/>
+  <path fill="#344969" d="M5 0h29v30H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Z"/>
+  <g class="icon" transform="translate(8 6) scale(.75)" color="#fff" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v17m-5 1h10M3 6h18M5 6l-4 9a4.65 4.65 0 0 0 8 0L5 6Zm14 0-4 9a4.65 4.65 0 0 0 8 0l-4-9ZM2 15h6m8 0h6"/>
+  </g>
+  <text x="80" y="19.5" fill="#283E5D" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600">MIT License</text>
+</svg>

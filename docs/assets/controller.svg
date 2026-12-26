@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="113" height="30" viewBox="0 0 113 30" role="img" aria-label="Controller">
+  <title>Controller</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #402D18 }
+      text { fill: #FFD193 }
+    }
+  </style>
+  <rect class="paper" width="113" height="30" rx="5" fill="#FFF1D9"/>
+  <path fill="#AC5A08" d="M5 0h29v30H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Z"/>
+  <g class="icon" transform="translate(8 6) scale(.75)" color="#fff" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 8v4m-7 4v-4h14v4"/><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/>
+  </g>
+  <text x="73.5" y="19.5" fill="#804008" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600">Controller</text>
+</svg>

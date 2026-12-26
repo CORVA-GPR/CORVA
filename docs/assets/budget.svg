@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="109" height="26" viewBox="0 0 109 26" role="img" aria-label="Budget">
+  <title>Budget</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #402D18 }
+      text { fill: #FFD193 }
+      .icon { color: #FFD193 }
+    }
+  </style>
+  <rect class="paper" width="109" height="26" rx="6" fill="#FFF1D9"/>
+  <g class="icon" transform="translate(8 5.5) scale(.625)" color="#804008" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.4 18a10 10 0 1 1 17.2 0zM12 14l5-6M4.5 11l1.5.4M8 6l.8 1.4M12 4v1.5"/><circle cx="12" cy="14" r="1.35"/>
+  </g>
+  <text x="30" y="17.4" fill="#804008" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600">Budget</text>
+</svg>
