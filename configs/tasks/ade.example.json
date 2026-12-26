@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "task": "ade",
+  "partition": "validation",
+  "records": [
+    {
+      "id": "ADE_val_00000001",
+      "height": 300,
+      "width": 400
+    }
+  ],
+  "provenance": {
+    "kind": "schema-example-only"
+  }
+}

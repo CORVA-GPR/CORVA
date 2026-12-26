@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "task": "coco",
+  "partition": "validation",
+  "records": [
+    {
+      "image_id": 1,
+      "height": 480,
+      "width": 640
+    }
+  ],
+  "provenance": {
+    "kind": "schema-example-only"
+  },
+  "category_ids": [
+    1
+  ]
+}

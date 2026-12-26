@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "task": "vqa",
+  "partition": "validation",
+  "records": [
+    {
+      "question_id": 1,
+      "image_id": 1
+    }
+  ],
+  "provenance": {
+    "kind": "schema-example-only"
+  }
+}

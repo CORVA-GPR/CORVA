@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "task": "cifar",
+  "partition": "validation",
+  "records": [
+    {
+      "split": "train",
+      "index": 0
+    }
+  ],
+  "provenance": {
+    "kind": "schema-example-only"
+  }
+}
