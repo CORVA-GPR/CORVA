@@ -213,10 +213,8 @@ def main():
             "their counts and canonical hashes remain. Opted-in official validation/test labels stay in "
             "samples/private, which denotes worker access isolation, not confidentiality. Training data are excluded. "
             "`export_manifest.json` lists each original and exported SHA-256, every transformation, "
-            "and all omitted large/cache/private files. Hash fields inside copied receipts continue "
-            "to refer to the unchanged local originals; a redacted receipt is not byte-identical to "
-            "the original signed-off input. Reconcile published file bytes using export_sha256. "
-            "Original local files remain unchanged.\n")
+            "and all omitted large/cache/private files. Hash fields inside copied receipts refer "
+            "to the original local files. Use `export_sha256` to verify the exported bytes.\n")
         temporary.replace(output)
         print(json.dumps({"exported_files":len(records),"excluded_files":len(excluded),
                           "controller_attempts":len(inventory),"output":str(output)}))

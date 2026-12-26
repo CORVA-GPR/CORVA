@@ -63,7 +63,7 @@ def main():
         for record in source_models[task]:
             source=checkpoint if checkpoint.is_file() else checkpoint/record["file"]
             if not source.is_file() or digest(source)!=record["sha256"]:
-                raise ValueError("Replay checkpoint differs from the actual original run: "+task)
+                raise ValueError("Checkpoint digest differs from the export receipt for "+task)
     observations=[]
     for task in ("cifar","coco","ade","vqa"):
         for role in ("validation","test"):

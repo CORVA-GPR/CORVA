@@ -49,12 +49,27 @@ python "$smoke/prepare_samples.py" --cache "$run/cache" --out "$run/samples" \
   --figure-bundle /path/to/samples --coco-annotations /path/to/instances_val2017.json
 ```
 
-Train the CIFAR model as above. For each task and each partition, run `backend.py infer` with `--inputs "$run/samples/data/TASK/PARTITION/inputs.json"` and `--output "$run/direct/TASK/PARTITION/predictions.json"`. Replace `TASK` with `cifar`, `coco`, `ade` or `vqa`, and `PARTITION` with `validation` or `test`. For COCO, use the downloaded .pth file in the cache. For ADE and VQA, pass the corresponding model directory.
-
-After inference, run the following command to verify input, checkpoint and payload hashes, check partition disjointness and run the native scorers.
+Train the CIFAR model in the same run directory. Run inference on the validation and test partitions, then verify the hashes and partition boundaries before scoring. The replay tool reads `real_smoke_summary.json` from the run directory.
 
 ```sh
-python "$smoke/verify_smoke.py" --root "$run" --output "$run/visual_checks.json"
+set -e
+python "$smoke/backend.py" train-cifar \
+  --training "$run/samples/private/cifar/training.npz" \
+  --checkpoint "$run/cache/cifar/tiny_cnn.pt" --threads 2
+for task in cifar coco ade vqa; do
+  case "$task" in
+    cifar) checkpoint="$run/cache/cifar/tiny_cnn.pt";;
+    coco) checkpoint="$run/cache/coco/ssdlite320_mobilenet_v3_large_coco-a79551df.pth";;
+    ade|vqa) checkpoint="$run/cache/$task";;
+  esac
+  for partition in validation test; do
+    python "$smoke/backend.py" infer \
+      --inputs "$run/samples/data/$task/$partition/inputs.json" \
+      --checkpoint "$checkpoint" \
+      --output "$run/direct/$task/$partition/predictions.json"
+  done
+done
+python "$smoke/verify_smoke.py" --root "$run" --output "$run/real_smoke_summary.json"
 ```
 
 ## Optional local controller
