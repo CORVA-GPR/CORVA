@@ -39,14 +39,6 @@ If you use CORVA in your work, please cite:
 
 ---
 
-<p align="center">
-  <a href="#quick-start"><img src="docs/assets/quickstart.svg" alt="Quick start"></a>
-  <a href="#visual-tasks"><img src="docs/assets/tasks.svg" alt="Visual tasks"></a>
-  <a href="docs/runtime.md"><img src="docs/assets/controller.svg" alt="Controller"></a>
-  <a href="#run-corva"><img src="docs/assets/run.svg" alt="Run CORVA"></a>
-  <a href="LICENSE"><img src="docs/assets/license.svg" alt="MIT License"></a>
-</p>
-
 ## How CORVA works
 
 **Should a vision agent retrain a detector or fix its export?** A detector can predict accurate boxes on a resized image, yet the evaluator expects coordinates in the original frame. Both sets of boxes can fit inside the image, so a bounds check alone can miss the difference.
