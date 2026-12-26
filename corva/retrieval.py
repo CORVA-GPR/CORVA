@@ -2,7 +2,7 @@
 
 Semantic controls use a frozen, receipt-backed embedding index. They do not
 call an encoder during a controller run or substitute vectors on cache misses.
-This is a new implementation of the reported control, not a recovered index.
+Build an index for each bank snapshot with corva.retrieval_index before replay.
 """
 from __future__ import annotations
 import copy

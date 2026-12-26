@@ -253,8 +253,8 @@ def _supervised_output(writer,metadata,result):
 def recover_supervised_operations(writer):
     """Reconcile completed original local processes without reissuing effects.
 
-    Unknown outcomes are reported and left pending. Local model usage comes
-    only from its original complete output, never from elapsed time or limits.
+    Operations without a complete receipt retain their ledger state.
+    Read local model usage from the original output only.
     """
     recovered=[];pending=[]
     operations=list(writer.db.execute("SELECT id FROM operations WHERE run_id=? AND state IN ('pending','unknown') ORDER BY rowid",(writer.run_id,)))
@@ -469,10 +469,9 @@ def reconcile_operation(writer, envelope):
 def settle_local_interruption(writer, operation_id, *, process_ids, reason):
     """Charge one reserved local tool attempt after its processes are dead.
 
-    This is an interruption outcome, not a reconstructed tool result. Unknown
-    effects remain unknown; callers must interrupt the stage or independently
-    restore/check an explicitly declared snapshot before continuing. Remote
-    generations are never eligible for this known-one-tool-call settlement.
+    Record the interruption without inferring changes to the workspace.
+    Callers must interrupt the stage or restore and verify a declared snapshot
+    before continuing. Remote generations require the original usage receipt.
     """
     operation=writer.operation(operation_id)
     if operation is None: raise ValueError("No reserved local operation")
