@@ -82,6 +82,19 @@ These tests exercise scheduling, a controller loop with scripted model responses
 
 You can [check an export](docs/tasks.md#separate-public-checks-and-label-reading-evaluators) independently of the agent. The checker uses a public manifest. The scorer reads annotations in a separate process when invoked through the controller.
 
+## Paper experiments
+
+[**Run the experiments by figure and table →**](EXPERIMENTS.md)
+
+| Question | Commands and inputs |
+|---|---|
+| RQ1 · Delivery and native quality | [Core comparison, two workflows per task and external evaluation](EXPERIMENTS.md#rq1-delivery-and-native-quality) |
+| RQ2 · Which components matter? | [Ablations and matched controls](EXPERIMENTS.md#rq2-staged-control-and-component-ablations) · [Delivery checks](EXPERIMENTS.md#delivery-cases) |
+| RQ3 · Experience and retrieval | [Six bank settings, context depth, replay and online retrieval](EXPERIMENTS.md#rq3-experience-reuse-and-retrieval) |
+| RQ4 · Resource use | [Generated tokens, input tokens and cost sweeps](EXPERIMENTS.md#rq4-resource-use-and-budget-sensitivity) |
+
+The [experiment guide](EXPERIMENTS.md#setup) separates new runs from [offline audits](EXPERIMENTS.md#offline-audits). It lists the extra records and external implementations needed for individual comparisons. The 60-run example below uses an empty starting bank and three policies.
+
 ## Run CORVA
 
 For [one CIFAR-100 run](#2-run-one-experiment), follow steps 1–3. For the [four-task comparison](#4-compare-policies-on-four-tasks), prepare both data blocks in step 1, define the two functions in step 2 and go to step 4. Run the commands from the repository root in the same Bash session after [installation](#install-and-test). These examples create new splits and runs. To repeat a previous experiment, reuse its recorded split IDs, image, weights, starting files and settings.
@@ -287,17 +300,6 @@ python -m corva.experiments summarize --suite "$SUITE"
 ```
 
 Open `runs/core/summary.json` for individual runs (`rows`), policy aggregates (`by_variant`) and matched comparisons (`paired_vs_corva`). Missing scores remain `null`.
-
-### 5. Change the experiment
-
-Change `OUT` to a fresh directory for each condition and set `SUITE=$OUT/suite.json` again. Repeat the prepare, preflight, launch, scoring and summary steps above.
-
-| Experiment | Change before preparing the suite |
-|---|---|
-| Additional baselines and [ablations](docs/variants.md) | Add `"mono1"`, `"repair_first"`, `"no_observation"`, `"no_construct"`, `"no_select"` or `"no_recovery"` to `variants`. Run `python -m corva.experiments list` for the full list. |
-| [Retrieval](docs/REPRODUCIBILITY.md#retrieval) | Create fresh templates with a development bank, e.g. `init_run cifar runs/exact/cifar --bank bank.json --retrieval-control`. Point the spec at the new templates. The guide includes index building and replay commands. |
-| [Budget sensitivity](docs/REPRODUCIBILITY.md#budget-sweeps) | Add `"sweep": {"axis":"generated","limit":64000}` at the top level of the spec for a 64,000-token limit. Use one cap per suite. |
-| [Two starting workflows](docs/REPRODUCIBILITY.md#paired-workflows) | Replace each task path with an object containing `I1` and `I2` paths. Supply distinct starting inputs for the two workflows. |
 
 ## License
 
