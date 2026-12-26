@@ -89,15 +89,20 @@ You can [check an export](docs/tasks.md#separate-public-checks-and-label-reading
 | Question | Commands and inputs |
 |---|---|
 | RQ1 · Delivery and native quality | [Core comparison, two workflows per task and external evaluation](EXPERIMENTS.md#rq1-delivery-and-native-quality) |
-| RQ2 · Which components matter? | [Ablations and matched controls](EXPERIMENTS.md#rq2-staged-control-and-component-ablations) · [Delivery checks](EXPERIMENTS.md#delivery-cases) |
+| RQ2 · Staged control and component ablations | [Ablations and matched controls](EXPERIMENTS.md#rq2-staged-control-and-component-ablations) · [Delivery checks](EXPERIMENTS.md#delivery-cases) |
 | RQ3 · Experience and retrieval | [Six bank settings, context depth, replay and online retrieval](EXPERIMENTS.md#rq3-experience-reuse-and-retrieval) |
 | RQ4 · Resource use | [Generated tokens, input tokens and cost sweeps](EXPERIMENTS.md#rq4-resource-use-and-budget-sensitivity) |
 
-The [experiment guide](EXPERIMENTS.md#setup) separates new runs from [offline audits](EXPERIMENTS.md#offline-audits). It lists the extra records and external implementations needed for individual comparisons. The 60-run example below uses an empty starting bank and three policies.
+Use [suite setup](EXPERIMENTS.md#setup) to configure the four tasks and launch matched runs. For [external comparisons](EXPERIMENTS.md#external-comparisons), supply the controller integrations and graded submissions. For [offline audits](EXPERIMENTS.md#offline-audits), supply labeled cases and event logs.
 
 ## Run CORVA
 
-For [one CIFAR-100 run](#2-run-one-experiment), follow steps 1–3. For the [four-task comparison](#4-compare-policies-on-four-tasks), prepare both data blocks in step 1, define the two functions in step 2 and go to step 4. Run the commands from the repository root in the same Bash session after [installation](#install-and-test). These examples create new splits and runs. To repeat a previous experiment, reuse its recorded split IDs, image, weights, starting files and settings.
+Run all commands from the repository root in the same Bash session after [installation](#install-and-test).
+
+- **[Single CIFAR-100 run](#2-run-one-experiment)** — Complete steps 1–3 with the CIFAR-100 data block.
+- **[Four-task comparison](#4-compare-policies-on-four-tasks)** — Prepare both data blocks in step 1, define both functions in step 2 and continue to step 4. This example starts with an empty bank and compares three policies.
+
+To repeat a run, reuse its split IDs, image, weights, starting files and settings.
 
 ### 1. Prepare the worker and data
 
@@ -299,7 +304,7 @@ done
 python -m corva.experiments summarize --suite "$SUITE"
 ```
 
-Open `runs/core/summary.json` for individual runs (`rows`), policy aggregates (`by_variant`) and matched comparisons (`paired_vs_corva`). Missing scores remain `null`.
+Open `runs/core/summary.json` for individual runs (`rows`), policy summaries (`by_variant`) and paired comparisons (`paired_vs_corva`). The evaluator represents an unscored export with `null`.
 
 ## License
 

@@ -1,24 +1,24 @@
 # CORVA experiment guide
 
-Use the section numbers in the 24-page preprint to choose a run. Commands assume Bash, the repository root and the same Python environment as the [README](README.md#install-and-test). The online commands start fresh runs. Published scores depend on the original splits, starting workspaces, weights, model versions, episode banks and execution records.
+Find the figure or table below, then follow its linked procedure. Run the commands in Bash from the repository root after [installing CORVA](README.md#install-and-test). The online suites launch the controller. The offline tools check saved exports, compare graded submissions and analyze labeled records.
 
 | Paper | Run or analysis | Inputs beyond the four task datasets |
 |---|---|---|
 | Figures 1, 2, 5B–E, S4 | [Local delivery checks](#delivery-cases) | Indexed records and annotations only |
-| `4.2, Tables 1 and S2, Figures 4A–B and S2 | [Core and workflow trials](#rq1-delivery-and-native-quality) | Development bank for the full setting, two sets of starting files per task for the extension |
+| Section 4.2, Tables 1 and S2, Figures 4A–B and S2 | [Core and workflow trials](#rq1-delivery-and-native-quality) | Development bank for the full setting, two sets of starting files per task for the extension |
 | Appendix C.1, Tables 1C and S2 | [External tasks and imported controllers](#external-comparisons) | External systems, their submissions and grading records |
-| `4.3, Figures 4C, 5A and S3 | [Ablations](#rq2-staged-control-and-component-ablations) and [independent audits](#offline-audits) | Matched templates and independently labeled states for diagnostic panels |
-| `4.4, Figures 6 and S5, Table S3 | [Bank, context and retrieval controls](#rq3-experience-reuse-and-retrieval) | Bank snapshots, frozen indexes and replay traces |
-| `4.5, Figures 7 and S6 | [Resource measurements and nine budget caps](#rq4-resource-use-and-budget-sensitivity) | Provider usage receipts and matching hardware |
+| Section 4.3, Figures 4C, 5A and S3 | [Ablations](#rq2-staged-control-and-component-ablations) and [independent audits](#offline-audits) | Matched templates and independently labeled states for diagnostic panels |
+| Section 4.4, Figures 6 and S5, Table S3 | [Bank, context and retrieval controls](#rq3-experience-reuse-and-retrieval) | Bank snapshots, frozen indexes and replay traces |
+| Section 4.5, Figures 7 and S6 | [Resource measurements and nine budget caps](#rq4-resource-use-and-budget-sensitivity) | Provider usage receipts and matching hardware |
 
 Figure 3, Figure S1 and the algorithm in Appendix D describe the same [controller](docs/runtime.md). Table S1 specifies its settings. They require no separate dataset or launch.
 
 ## Setup
 
 1. Follow [Install and test](README.md#install-and-test). For the local case checks, run only the five `index` commands in the two expandable [data blocks](README.md#1-prepare-the-worker-and-data) with `RAW` pointing to your extracted files.
-2. For online work, complete both data blocks and the Docker build in [step 1](README.md#1-prepare-the-worker-and-data). Define `init_run` from [step 2](README.md#2-run-one-experiment). Skip the single launch and the 60-run README example. Keep the same validation and held-out manifests across policies. The example data split uses seed 19. Use recorded IDs for a specific historical split.
+2. For online runs, build the Docker image, complete both data blocks in [step 1](README.md#1-prepare-the-worker-and-data) and define `init_run` from [step 2](README.md#2-run-one-experiment). Continue with the templates below. The README uses split seed 19. For a matched comparison, freeze the split IDs, worker image, weights, model version and initial workspace across policies for each task and seed.
 3. Choose a starting bank. For the full setting, place a compatible, verified development bank at `runs/banks/full.json`. If starting from audited episodes, [build a development bank](#build-a-development-bank) first. For an empty-bank trial, set `BANK_FLAGS=()` instead. An empty-bank trial changes the starting condition.
-4. Review which operations can safely repeat on the current workspace. Same-entry retries are disabled by default. For an operation verified to be replay-safe, add its flag to `RETRY_FLAGS` before building **all** matched templates. Without eligible retries the retry ablation cannot isolate their effect.
+4. For the retry ablation, identify operations that can safely repeat on the same workspace. Enable those operations in `RETRY_FLAGS` for **all** matched templates. The default empty array disables same-entry retries. The ablation requires at least one eligible operation.
 
 ```bash
 set -eo pipefail
@@ -35,9 +35,9 @@ For Table S1, use one H20-96GB per launch, `gpt-4o-2024-11-20`, temperature 0.2,
 
 ### How to run a suite
 
-The five seeds 19, 23, 31, 43 and 59 are examples for new runs. Supply `--seeds` followed by your recorded integers to change them. Use a fresh suite name for each condition. `prepare` prints the launch count and, when a bank is present, compatible episode and reusable Profile counts. Inspect those counts before spending any budget. To stop before a paid run, execute only the `prepare` line for your experiment and `python paper_runs.py preflight NAME`, replacing `NAME` with the suite name.
+By default, `paper_runs.py prepare` uses seeds 19, 23, 31, 43 and 59. To use another set, pass `--seeds` followed by five distinct integers. Give each condition a unique suite name. Check the planned launch count and the counts of compatible episodes and reusable Profiles. To inspect a suite without starting model calls, run its `prepare` command and then `python paper_runs.py preflight NAME`, replacing `NAME` with the suite name.
 
-Set `OPENAI_API_KEY` on the host. Defining the function is free. **Calling `paper_cycle` runs the entire named suite and incurs API and compute charges.** Step through the four commands separately if you want to inspect each phase.
+Set `OPENAI_API_KEY` on the host before launching. **Calling `paper_cycle` runs the entire suite and incurs API and compute charges.** To inspect each phase separately, run the four commands in order with the suite name in place of `"$1"`.
 
 ```bash
 paper_cycle() {
@@ -50,7 +50,9 @@ paper_cycle() {
 
 Each launch writes `runs/paper/NAME/<run_id>/ledger/result.json`. Scoring uses the same image and GPU setting with `runs/data/<task>/test` and held-out annotations. It verifies disjoint IDs and scores successive validation-selected packages into `offline/incumbent_scores.json` and, when a package was selected, `offline/offline_result.json`. Never expose those files to the online worker.
 
-Read `runs/paper/NAME/summary.json`. `rows` contains individual trials. `by_variant` gives pooled counts, per-seed means, sample SDs and scoreable counts. `paired_vs_two_pass` and `paired_vs_corva` align by task, workflow and seed. FVB and FQB are the percentages of the generated-token allowance spent at first acceptance and first qualifying incumbent. A confirmed missing event receives 100%. Unknown outcomes stay `null`. Native effects use shared scoreable pairs. The [metric implementation](corva/metrics.py) computes exact McNemar and Wilcoxon tests and resamples paired seed blocks for confidence intervals.
+Read `runs/paper/NAME/summary.json`. The `rows` array lists individual trials. The `by_variant` object groups counts, per-seed means, sample standard deviations and scoreable counts by policy. The `paired_vs_two_pass` and `paired_vs_corva` comparisons match trials by task, workflow and seed. Native quality comparisons use pairs for which both exports have scores.
+
+FVB and FQB measure the share of the generated-token budget used at first acceptance and at first offline qualification, respectively. The `confirmed_no_event` status assigns the full budget to that event. A metric without the required usage or evaluation receipt stays `null`. See [metric definitions and paired tests](corva/metrics.py) for the McNemar and Wilcoxon tests and seed-block confidence intervals.
 
 If a launch fails, inspect the named run's `launch.json`. Use [recovery](docs/recovery.md) for an interrupted ledger. The suite command refuses to restart a partially launched batch. After reconciling the interrupted run, use `python -m corva run --config PATH` only for entries in `suite.json` that have never started. Then run `score` and `summarize` separately.
 
@@ -67,11 +69,11 @@ python paper_cases.py > runs/delivery-cases.json
 
 The script checks each valid control and then applies the corresponding fault. Figure 2 uses COCO image 139872, annotation 3172. The script computes the coordinate residual and IoU for keeping, relabeling and inverse mapping the box. Use `--annotation-id` to try another box on an even-sized image.
 
-These are structural checks. CIFAR indexing preserves pixels and row IDs but drops filenames. Figure 1C uses an ADE20K record of the stated size. The other COCO panels use the largest non-crowd box of the depicted class on the named image. VQA uses each image's local question set. The checks measure neither model quality nor defect frequency.
+These checks test export structure and coordinate transforms. CIFAR uses pixel data and row IDs. Figure 1C selects the first indexed 300 × 400 ADE20K record (height × width). For the other COCO panels, the script selects the largest non-crowd box of the target class on the specified image. VQA uses the local question set for each image.
 
 ### Check a saved prediction independently
 
-To inspect an already generated output, put each task's held-out `predictions.json` and any referenced masks in `runs/exports/<task>/`. Run this **offline**, after selection. CIFAR uses Top-1, COCO uses box AP, ADE20K uses mIoU and VQAv2 uses consensus accuracy. The inclusive cutoffs in Appendix B.1 are 78, 33, 38 and 59 on the 0–100 scale. [Export schemas](docs/tasks.md) specify the keys and coordinate conventions.
+Place the held-out `predictions.json` and referenced masks for each task under `runs/exports/<task>/`. Run the following commands **offline**, after validation selection. The scorers use Top-1 accuracy for CIFAR, box AP for COCO, mIoU for ADE20K and consensus accuracy for VQAv2. The [task protocol](corva/tasks/protocol.py) defines the inclusive qualification thresholds in Appendix B.1. The [export schemas](docs/tasks.md) specify keys and coordinate conventions.
 
 ```bash
 for task in cifar coco ade vqa; do
@@ -130,9 +132,9 @@ paper_cycle workflows
 
 ### External comparisons
 
-**ReWOO, LATS and the shared export adapter.** The original controller adaptations and the shared adapter are outside this release. For a new comparison, supply those implementations, match the public validation manifest, initial files, bank, model, worker and limits for each seed, and log all branches and retries. For the adapter condition, use the same export transformation for both CORVA and Two-pass. Keep its records separate from the original pair. The commands below analyze graded records. They cannot regenerate the missing agents.
+**ReWOO, LATS and the shared export adapter.** Run ReWOO and LATS with your own controller integrations. Match the validation manifest, initial files, development bank, model, worker and limits for each seed. Log every branch and retry. For the adapter control, apply the same external export transformation to CORVA and Two-pass. Save this pair separately. Use `paper_compare.py` below to analyze the graded records from these runs.
 
-**MLE-bench Lite.** Use a separate environment for the [official benchmark](https://github.com/openai/mle-bench#dataset). Install its pinned checkout with `python -m pip install -e .` from the benchmark root. Configure dataset access there. The five tasks and inclusive thresholds in Appendix B.1 are also defined in [the task protocol](corva/tasks/protocol.py).
+**MLE-bench Lite.** Set up the [official benchmark](https://github.com/openai/mle-bench#dataset) in a separate environment. Run `python -m pip install -e .` from the benchmark checkout, record its Git revision and configure dataset access. Prepare the five competitions below.
 
 ```bash
 for task in aerial-cactus-identification siim-isic-melanoma-classification \
@@ -141,14 +143,14 @@ for task in aerial-cactus-identification siim-isic-melanoma-classification \
 done
 ```
 
-For each competition, use your CORVA integration and the three external systems (MLE-STAR, AIDE and MLEvolve) separately on the public inputs with the same five seeds. The study used adapted systems and an independent MLE-STAR implementation. The external training launchers are unavailable in this repository. Collect one submission per completed trial and keep a row for every failure. Grade each available CSV on the evaluator host. For example, with `SUBMISSIONS` set to the absolute directory of your exported predictions, run the following for one seed and competition.
+Run each competition on its public inputs with the same five seeds for CORVA, MLE-STAR, AIDE and MLEvolve. Supply a separate training launcher for each system. Appendix C.1 specifies the adaptations, including an independent implementation of MLE-STAR. Keep a record for each scheduled trial, including failed submissions. On the evaluator host, set `SUBMISSIONS` to the absolute path of the export directory and grade each CSV. This command grades one competition and seed.
 
 ```bash
 task=aerial-cactus-identification
 mlebench grade-sample "$SUBMISSIONS/corva/$task/19/submission.csv" "$task"
 ```
 
-| Competition | Native metric | Qualified if Valid and |
+| Competition | Native metric | Qualification rule for a valid submission (Appendix B.1) |
 |---|---|---|
 | Aerial Cactus | AUC | ≥ 0.90 |
 | SIIM–ISIC Melanoma | AUC | ≥ 0.80 |
@@ -156,13 +158,19 @@ mlebench grade-sample "$SUBMISSIONS/corva/$task/19/submission.csv" "$task"
 | Dog Breed | Log loss | ≤ 1.50 |
 | APTOS | Quadratic weighted kappa | ≥ 0.75 |
 
-**Import results.** Return to the CORVA environment and repository root. Provide one JSON object per line in `runs/records/`. Include `task` (the competition ID above or a core task key), `variant`, integer `seed`, boolean `valid` and numeric `offline_quality`. Use `null` for a missing score. This example shows the schema for a failed launch.
+**Import graded records.** Return to the CORVA environment and repository root. In `runs/records/`, create one JSON Lines file per comparison. Include every task and all five seeds for each method, with one object per unique `(task, variant, seed)`.
 
-```json
-{"task":"dog-breed-identification","variant":"corva","seed":19,"valid":false,"offline_quality":null}
-```
+| Field | Type and meaning |
+|---|---|
+| `task` | Competition ID from the preparation loop, or `cifar`, `coco`, `ade` or `vqa` for a core comparison |
+| `variant` | Method name, for example `mono2` for Two-pass |
+| `seed` | Integer shared by the matched trials |
+| `valid` | Boolean from the final delivery check |
+| `offline_quality` | Unrounded native score, or `null` for an unscored trial. An invalid export requires `null`. Core scores use the 0–100 scale. External scores use the units above. |
 
-Use the unrounded native score. Core scores use the 0–100 scale. External scores retain the units above. Include all tasks and five seeds per method. For a core comparison, include a boolean `ever_valid`, event budget percentages `fvb` and `fqb`, `validation_quality` with its separate `delivery_valid` flag, and `input_tokens`, `controller_output_tokens`, `gpu_allocation_hours` and `online_wall_hours` when available. For `--reference`, supply matching `paired_inputs_hash` and `test_population_hash` from the run records, so only methods sharing the same inputs and evaluation population are paired. Omit `--reference` for unpaired summaries.
+For core comparisons, also record `ever_valid`, the event budget percentages `fvb` and `fqb`, and `validation_quality` with its separate boolean `delivery_valid`. Record `input_tokens`, `controller_output_tokens`, `gpu_allocation_hours` and `online_wall_hours` from the corresponding receipts. Use `null` for unmeasured fields.
+
+For `--reference`, include matching `paired_inputs_hash` and `test_population_hash` for each pair. Omit `--reference` for unpaired summaries. Use `external.jsonl` for MLE-bench Lite, `core.jsonl` for the core methods including ReWOO and LATS, and `shared-adapter.jsonl` for the adapter control.
 
 ```bash
 python paper_compare.py runs/records/external.jsonl --external > runs/external-summary.json
@@ -170,8 +178,7 @@ python paper_compare.py runs/records/core.jsonl --reference mono2 > runs/core-im
 python paper_compare.py runs/records/shared-adapter.jsonl --reference mono2 > runs/adapter-summary.json
 ```
 
-Inspect `by_variant` for Tables 1 and S2 and `paired` for the controlled differences. Keep the original acceptance events separate from the later validity audit in Appendix C.1. For the original Three-pass event analysis use the corrected S04 acceptance record.
-
+Read `by_variant` for the method summaries in Tables 1 and S2 and `paired` for matched comparisons. For the Appendix C.1 validity audit, preserve the original acceptance events and record the independent check in a separate field.
 
 ## RQ2. Staged control and component ablations
 
@@ -208,17 +215,21 @@ python -m pytest -q tests/test_variants.py tests/test_variant_runtime.py \
 
 The tests use fixtures. Run [the dataset checks](#delivery-cases) for the named cases, then [score the labeled audit records](#offline-audits) separately.
 
-These independent studies need separate evaluation data and procedures.
+Prepare these labeled datasets for [offline analysis](#offline-audits).
 
 - **Figure S3C.** Use five repeats with 50 diagnosis states and 40 fixed-candidate selection states per repeat. Score the failed check, fault level and location together. Hold evidence, candidates, memory, permissions and budget fixed when comparing selectors. Analyze selected repairs on each policy's own trajectories and keep the first-blocker cohort separate.
-- **Figure S3D.** Use 60 cases with injected defects per condition and seed. Keep basic file, shape and type checks enabled in both conditions. The suite has no switch for this gate intervention.
+- **Figure S3D.** In a separate gate-control harness, inject the same 60 defects per seed with the gates enabled and disabled. Keep file, shape and type checks enabled in both conditions. Record one `gates` row per case and condition for `paper_audit.py`.
 - **Appendix C.2.** Audit candidate admission, artifact acceptance and Profile promotion independently with 172, 128 and 140 labeled objects per policy, respectively.
 
 ## RQ3. Experience reuse and retrieval
 
 ### Build a development bank
 
-Use distinct development run IDs. The Writer exports `ledger/episodes.jsonl` per run. Review the source rosters and provenance first. Exclude target test information, ready-made submissions and images overlapping target evaluation sets. To assemble one **new** full bank, place the approved episode files under `runs/development/full/<source>/episodes.jsonl`. Preserve every original ID and internal reference. Initialize empty-bank contract files for the compatibility checks. After the bank is ready, return to [Setup](#setup) to build the actual matched templates.
+The Writer exports `ledger/episodes.jsonl` for each development run. Give each run a unique ID. Check the source roster and exclude target test information, ready-made submissions and images shared with the target evaluation sets. Place reviewed files under `runs/development/full/<source>/episodes.jsonl`. Preserve episode IDs, internal references and execution evidence.
+
+Use the same frozen task contract, schema, permissions, executor, metric and validation partition as the target task. The [compatibility check](corva/retrieval.py) requires all six fields to match. For a different split, build a compatible bank from its own development runs. Preserve the original hashes.
+
+Initialize the four task contracts without a bank and run the checks below. Return to [Setup](#setup) with `runs/banks/full.json` to create matched templates.
 
 ```bash
 for task in cifar coco ade vqa; do
@@ -269,9 +280,19 @@ rq3_prepare memory-empty --retrieval-control
 paper_cycle memory-empty
 ```
 
-Use separate JSON snapshots for templates only, shuffled applicability, raw history, verified half and verified full. Appendix C.3 describes 145 executed Profiles from 12 development sources covering preprocessing (32), training or fine-tuning (47), export or conversion (38) and repair (28). Exclude ready-made submissions, target tests and images shared with target COCO or VQA tasks. Reset the bank for each launch. Figure S5 reuses the core trials for the full bank and unchanged Exact conditions.
+For Appendix C.3, prepare a full bank of 145 Profiles from 12 development sources. Use 32 preprocessing, 47 training or fine-tuning, 38 export or conversion and 28 repair Profiles. Keep the source inventory, bank snapshots, permutation and subset membership with the experiment configuration. Restore the initial bank before each launch.
 
-Put the files in `runs/banks/`. The templates condition retains the supplied procedural templates. For shuffled applicability use the recorded permutation of applicability assignments. For raw history use the reviewed execution record set. For the half condition use the recorded subset of the verified full bank. Do not change the promotion checks or relabel failed executions as successes. Give development runs their own run IDs to avoid collisions with target episodes. Supply a JSON array of audited development episodes with unique `episode_id` values, role-specific `retrieval_keys` and `views`. Check task contract, schema, permissions, executor, metric and validation partition against each task manifest. Preserve execution and validation evidence for promoted Profiles. A nonempty file can have zero compatible records for a task. Check the counts printed at preparation and verify that the full bank contributes reusable Profiles before launching. The release omits the original source inventory, bank snapshots, shuffle map and half-bank membership.
+Create each file in `runs/banks/` as a JSON array of development episodes with unique `episode_id` values, role-specific `retrieval_keys` and `views`.
+
+| File | How to construct the condition |
+|---|---|
+| `templates.json` | Retain procedural templates only. |
+| `shuffled.json` | Permute applicability assignments using a fixed permutation. Preserve the other fields. |
+| `raw.json` | Use the execution history with each recorded outcome intact. |
+| `half.json` | Select a fixed subset of the full bank and record its episode IDs. |
+| `full.json` | Use the verified bank from [the development procedure](#build-a-development-bank). |
+
+Keep promotion checks fixed across conditions. Before launching, check that each full-bank template has compatible episodes and reusable Profiles. For Figure S5, reuse the matching core trials for the full bank and unchanged Exact conditions.
 
 ```bash
 for b in templates shuffled raw half full; do
@@ -328,9 +349,9 @@ for condition in renamed stale; do
 done
 ```
 
-Table S1 uses `text-embedding-3-large`, up to eight semantic hits and cosine similarity ≥ 0.75. Hybrid keeps exact matches first and fills remaining slots without duplicates. Evidence and Action each have a 4,000-token retrieval limit. Budget uses complete compatible execution history.
+Use `text-embedding-3-large`, up to eight semantic hits and cosine similarity ≥ 0.75 (Table S1). Hybrid retains exact matches first and fills remaining slots without duplicates. Check the replay for each task before the online trials. Evidence and Action each reject retrieved context over 4,000 tokens. Budget uses the complete compatible execution history.
 
-Replay records context selection. To analyze labeled simulated runs, use [the replay audit](#offline-audits). Table S3 measures the fraction of 145 Profiles returned at least once per seed, the share of selected entries marked stale and FQB. The query list enumerates possible requests. Computing the original diagnostics and simulated Qualified also requires the episode-to-Profile mapping, stale flags, recorded query trajectories and simulated outcomes, which are external inputs. Retain the full-budget penalty for a missing first acceptance or qualification in a completed trial.
+The replay command records context selection for the query list. For Table S3, supply the episode-to-Profile mapping, stale flags, query trajectories and simulated run records to the [replay audit](#offline-audits). Per seed, compute the share of distinct Profiles returned from the full bank, the share of selections marked stale, FQB and simulated Qualified. Apply the full-budget penalty only to events absent from a completed trial.
 
 ## RQ4. Resource use and budget sensitivity
 
@@ -385,7 +406,7 @@ For CORVA minus Two-pass, read `paired_vs_two_pass.corva.effects.qualified` for 
 
 ### Appendices C.1–C.3
 
-Use `paper_audit.py` to summarize independently labeled cases. It runs locally and makes no model calls. Prepare separate JSON Lines files for recovered records and fresh experiments. The origin is your declaration. Keep the underlying manifests, exports, labels and event logs with each cohort.
+Use `paper_audit.py` to analyze independently labeled cases locally without model calls. Use `--origin historical` for archived records and `--origin new` for new runs. Store each cohort in its own JSON Lines file with its source manifests, exports, labels and event logs.
 
 ```bash
 python paper_audit.py runs/audits/rechecks.jsonl --origin historical > runs/rechecks-summary.json
@@ -393,13 +414,7 @@ python paper_audit.py runs/audits/controls.jsonl --origin new > runs/controls-su
 python paper_audit.py runs/audits/replay.jsonl --banks runs/audits/banks.json --origin new > runs/replay-summary.json
 ```
 
-A single file can contain several studies. Here is a schema example for a new labeled repair case.
-
-```json
-{"study":"repair","arm":"corva","seed":19,"id":"repair-001","resolved":true}
-```
-
-Each line is one object. Include `study`, `arm` and `id` as nonempty strings, an integer `seed` identifying the repeat, and exactly the fields below. Use JSON booleans for flags. Assign the same case ID to the same matched input across arms. Each study, condition, arm, seed and ID combination must be unique.
+Each line contains one object. Include nonempty strings `study`, `arm` and `id`, an integer `seed` for the repeat, and exactly the additional fields listed below. Use JSON booleans for flags. Assign the same case ID to the same matched input across arms. Each combination of study, condition, arm, seed and ID must be unique.
 
 | Study | Additional fields | How to prepare a case |
 |---|---|---|
@@ -412,11 +427,11 @@ Each line is one object. Include `study`, `arm` and `id` as nonempty strings, an
 | `admission`, `acceptance`, `promotion` | `expected`, `actual` | Audit each candidate admission, artifact acceptance or Profile promotion against an independent decision. Count a disagreement as an error. |
 | `replay` | `condition`, `returned`, `selected`, `cap`, `first_qualified_tokens`, `final_qualified` | Use one completed simulated launch per task ID, seed, mode and condition. Supply the final qualification flag separately from the first qualifying event. |
 
-For the validity recheck, name the paired arms `corva` and `mono2` to obtain the two-sided exact McNemar test before and after rechecking. For selection, compare deterministic ranking, LLM selection and Repair-first on identical states. For the other controller audits use separate `corva` and `mono2` trajectories where appropriate.
+For the paired validity recheck, name the arms `corva` and `mono2` to compute the two-sided exact McNemar test before and after rechecking. Compare deterministic ranking, LLM selection and Repair-first on identical selection states. For audits of policy-specific trajectories, keep separate records for `corva` and `mono2`.
 
 For Table S3, supply a bank map keyed by `unchanged`, `renamed` or `stale`. Each value maps every Profile ID in that condition to a boolean marking whether it is outdated. Use `exact`, `semantic` or `hybrid` as the arm. Map retrieval entries to Profile IDs before scoring.
 
 - `returned` and `selected` are lists of string IDs. Coverage counts distinct Profiles returned across a seed's tasks. Each selection counts toward the stale rate, including repeats. A seed with no selections has an undefined stale rate.
-- `cap` is the positive integer generated-token limit. Record cumulative generated tokens at the first validation-selected incumbent that qualified offline. Use `"absent"` only for a confirmed absence, which receives the full-budget FQB penalty. Retain unresolved trials in the roster and wait for complete evidence before summarizing.
+- `cap` is the positive integer generated-token limit. Set `first_qualified_tokens` to the cumulative generated tokens at the first validation-selected incumbent that qualifies offline. Use `"absent"` only when the complete trajectory contains no qualifying event. This assigns the full-budget FQB penalty.
 
-Read `seed_blocks` and check the case counts against the planned design. `summary` reports equal-weight seed means and sample SDs. Rates and FQB use percentages. Tool calls use counts. A single seed has no sample SD. The script checks the supplied records and matched IDs for validity, selection and replay. Missing cases across all arms require a separate check against the original roster.
+Compare the IDs and case counts in each input file with the planned roster. The script checks matched IDs for validity, selection and replay. Inspect `seed_blocks` for each repeat and `summary` for equal-weight seed means and sample standard deviations. Rates and FQB use percentages. Tool calls use counts. Sample standard deviations require at least two seeds.
