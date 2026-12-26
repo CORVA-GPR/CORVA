@@ -45,7 +45,7 @@ The [local supervisor](../corva/supervisor.py) is for **trusted, fixed programs 
 
 For each operation, the process directory holds `.request.json`, `.launch.json` and `.result.json` records under the hash of the operation ID. When a tool declares an output file, the receipt also binds its size and SHA-256 digest. Use `read_durable_result(directory, operation_id, request_hash=...)` to verify an existing receipt without dispatch.
 
-The Docker backend binds cleanup to the original container name and verifies that the container has stopped. Inspect pending cleanup through `python -m corva recover`. An interrupted controller can import its supervisor's completed receipt without reissuing the command.
+The Docker backend binds cleanup to the original container name and verifies that the container has stopped. Set `RUN` to the run directory and inspect cleanup with `python -m corva recover --config "$RUN/config.json"`. See [Inspect and resume](recovery.md#inspect-and-resume) for the full sequence. An interrupted controller can import its supervisor's completed receipt without reissuing the command.
 
 ## Tests
 
